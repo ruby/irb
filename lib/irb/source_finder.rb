@@ -24,7 +24,7 @@ module IRB
       end
 
       def file_content
-        @file_content ||= File.read(@file)
+        @file_content ||= File.read(@file).gsub("\r\n", "\n")
       end
 
       def colorized_content
