@@ -153,6 +153,9 @@ module TestIRB
       IRB.conf[:SAVE_HISTORY] = 2
       IRB.conf[:LC_MESSAGES] = IRB::Locale.new("en_US.ASCII")
       IRB.__send__(:set_encoding, Encoding::US_ASCII.name, override: false)
+      # Reline encodes history from the input's encoding. set_encoding no longer
+      # rewrites process IO, so this test points STDIN at the encoding it covers.
+      STDIN.set_encoding(Encoding::US_ASCII)
       assert_history(<<~EXPECTED_HISTORY.encode(Encoding::US_ASCII), <<~INITIAL_HISTORY.encode(Encoding::UTF_8), <<~INPUT)
         ????
         exit

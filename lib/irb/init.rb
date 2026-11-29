@@ -531,12 +531,14 @@ module IRB # :nodoc:
       verbose, $VERBOSE = $VERBOSE, nil
       Encoding.default_external = extern unless extern.nil? || extern.empty?
       Encoding.default_internal = intern unless intern.nil? || intern.empty?
-      [$stdin, $stdout, $stderr].each do |io|
-        io.set_encoding(extern, intern)
-      end
       if override
+        [$stdin, $stdout, $stderr].each do |io|
+          io.set_encoding(extern, intern)
+        end
         @CONF[:LC_MESSAGES].instance_variable_set(:@override_encoding, extern)
       else
+        # IRB's own IO copies use the locale encoding. Leave the process streams
+        # alone so embedded IRB does not break later binary writes (irb#1162).
         @CONF[:LC_MESSAGES].instance_variable_set(:@encoding, extern)
       end
     ensure
