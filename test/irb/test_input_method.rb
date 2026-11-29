@@ -25,6 +25,22 @@ module TestIRB
   end
 
   class RelineInputMethodTest < InputMethodTest
+    def test_initialization_leaves_process_stdio_encoding_alone
+      encodings = [$stdin, $stdout, $stderr].map {|io| [io.external_encoding, io.internal_encoding] }
+
+      input = IRB::RelineInputMethod.new(IRB::RegexpCompletor.new)
+
+      assert_equal encodings, [$stdin, $stdout, $stderr].map {|io| [io.external_encoding, io.internal_encoding] }
+      assert_equal Reline.encoding_system_needs, input.instance_variable_get(:@stdout).external_encoding
+    end
+
+    def test_explicit_set_encoding_still_changes_process_stdio
+      IRB.__send__(:set_encoding, Encoding::US_ASCII.name)
+
+      assert_equal Encoding::US_ASCII, $stdout.external_encoding
+      assert_equal Encoding::US_ASCII, Encoding.default_external
+    end
+
     def test_initialization
       Reline.completion_proc = nil
       Reline.dig_perfect_match_proc = nil
