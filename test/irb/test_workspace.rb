@@ -38,6 +38,30 @@ module TestIRB
       IRB.conf.delete(:USE_COLORIZE)
     end
 
+    def test_code_around_binding_with_crlf_file
+      IRB.conf[:USE_COLORIZE] = false
+      Tempfile.create('irb') do |f|
+        code = "# 1\r\n# 2\r\nIRB::WorkSpace.new(binding) # 3\r\n# 4\r\n# 5\r\n"
+        f.print(code)
+        f.close
+
+        workspace = eval(code, binding, f.path)
+        assert_equal(<<~EOS, without_term { workspace.code_around_binding })
+
+          From: #{f.path} @ line 3 :
+
+              1: # 1
+              2: # 2
+           => 3: IRB::WorkSpace.new(binding) # 3
+              4: # 4
+              5: # 5
+
+        EOS
+      end
+    ensure
+      IRB.conf.delete(:USE_COLORIZE)
+    end
+
     def test_code_around_binding_with_existing_unreadable_file
       pend 'chmod cannot make file unreadable on windows' if windows?
       pend 'skipped in root privilege' if Process.uid == 0

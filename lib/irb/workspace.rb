@@ -147,7 +147,7 @@ EOF
         end
       end
 
-      lines = Color.colorize_code(code).lines
+      lines = Color.colorize_code(code.gsub("\r\n", "\n")).lines
       pos -= 1
 
       start_pos = [pos - 5, 0].max
