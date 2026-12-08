@@ -33,7 +33,8 @@ module IRB
   end
 
   # The default documentation provider. It looks up RI data (RDoc::RI::Driver),
-  # including the directories in <tt>IRB.conf[:EXTRA_DOC_DIRS]</tt>.
+  # including the directories in <tt>IRB.conf[:EXTRA_DOC_DIRS]</tt> and the
+  # ones the +RI+ environment variable gives.
   class RDocDocumentProvider
     NOT_INSTALLED_MESSAGE = "Can't display document because `rdoc` is not installed."
 
@@ -84,10 +85,26 @@ module IRB
 
       require 'rdoc'
       require 'rdoc/ri/driver'
-      options = {}
+      options = ri_options
       extra_doc_dirs = IRB.conf[:EXTRA_DOC_DIRS]
-      options[:extra_doc_dirs] = extra_doc_dirs unless extra_doc_dirs.nil? || extra_doc_dirs.empty?
+      options[:extra_doc_dirs] = options[:extra_doc_dirs].to_a | extra_doc_dirs unless extra_doc_dirs.nil? || extra_doc_dirs.empty?
       @driver = RDoc::RI::Driver.new(options)
+    end
+
+    # Returns the RI options given by the +RI+ environment variable, as the ri
+    # command does. RDoc prints its usage and exits when +RI+ is invalid (or asks
+    # for the help), so the usage is discarded and the defaults are used then.
+    def ri_options
+      require 'stringio'
+      stdout = $stdout
+      $stdout = StringIO.new
+      $stdout.define_singleton_method(:tty?) { stdout.tty? }
+      RDoc::RI::Driver.process_args([])
+    rescue SystemExit
+      warn "Ignoring the RI environment variable: #{ENV['RI']}"
+      RDoc::RI::Driver.default_options
+    ensure
+      $stdout = stdout
     end
 
     # Returns an RDoc::Markup::Document for +name+, or nil when RI does not know it.

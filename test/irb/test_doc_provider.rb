@@ -66,6 +66,44 @@ module TestIRB
       assert_equal("Nothing known about String", provider.not_found_message("String"))
     end
 
+    def test_document_honors_ri_environment_variable
+      with_ri_store do |dir|
+        with_ri_env("--no-standard-docs --doc-dir #{dir}") do
+          provider = IRB::RDocDocumentProvider.new
+
+          assert_include(strip_formatting(provider.document("IRBDocProviderFixture")), "Fixture class comment")
+          assert_include(strip_formatting(provider.document("IRBDocProviderFixture#greet")), "Fixture method comment")
+          assert_include(strip_formatting(provider.dialog_contents("IRBDocProviderFixture.greet", 40).join("\n")), "Fixture method comment")
+        end
+      end
+    end
+
+    def test_extra_doc_dirs_are_added_to_ri_environment_variable
+      with_ri_store do |dir|
+        with_ri_env("--no-standard-docs") do
+          IRB.conf[:EXTRA_DOC_DIRS] = [dir]
+          provider = IRB::RDocDocumentProvider.new
+
+          assert_include(strip_formatting(provider.document("IRBDocProviderFixture")), "Fixture class comment")
+        end
+      end
+    end
+
+    def test_invalid_ri_environment_variable_is_ignored
+      with_ri_store do |dir|
+        with_ri_env("--no-such-option") do
+          IRB.conf[:EXTRA_DOC_DIRS] = [dir]
+          provider = IRB::RDocDocumentProvider.new
+
+          out, err = capture_output do
+            assert_include(strip_formatting(provider.document("IRBDocProviderFixture")), "Fixture class comment")
+          end
+          assert_empty(out)
+          assert_equal("Ignoring the RI environment variable: --no-such-option\n", err)
+        end
+      end
+    end
+
     def test_document
       omit "This test requires RI data" unless has_rdoc_content?
 
@@ -95,6 +133,32 @@ module TestIRB
     end
 
     private
+
+    def with_ri_store
+      Dir.mktmpdir("irb_doc_provider") do |dir|
+        source = File.join(dir, "fixture.rb")
+        File.write(source, <<~RUBY)
+          # Fixture class comment
+          class IRBDocProviderFixture
+            # Fixture method comment
+            def greet; end
+          end
+        RUBY
+        store = File.join(dir, "ri")
+        Dir.chdir(dir) do
+          RDoc::RDoc.new.document(["--ri", "--quiet", "--op", store, source])
+        end
+        yield store
+      end
+    end
+
+    def with_ri_env(value)
+      original = ENV["RI"]
+      ENV["RI"] = value
+      yield
+    ensure
+      ENV["RI"] = original
+    end
 
     def has_rdoc_content?
       File.exist?(RDoc::RI::Paths::BASE)
