@@ -134,15 +134,20 @@ module IRB
     end
 
     # Errors about invalid bytes in a closed literal, like `:"\xAE"`.
-    # Prism reports them as continuable, but more input can not fix them.
+    # Prism reports them as continuable, but more input cannot fix them.
     INVALID_LITERAL_ERRORS = %i[invalid_symbol invalid_multibyte_escape invalid_multibyte_character].freeze
+
+    # Extra input cannot fix a completed statement that has trailing tokens.
+    UNRECOVERABLE_SYNTAX_ERRORS = %i[expect_eol_after_statement].freeze
 
     def check_code_syntax(code, local_variables:)
       result = Prism.lex(code, scopes: [local_variables])
       if result.success?
         :valid
       elsif result.respond_to?(:continuable?)
-        if result.continuable? && !result.errors.all? { |error| INVALID_LITERAL_ERRORS.include?(error.type) }
+        if result.continuable? &&
+            result.errors.none? { |error| UNRECOVERABLE_SYNTAX_ERRORS.include?(error.type) } &&
+            !result.errors.all? { |error| INVALID_LITERAL_ERRORS.include?(error.type) }
           :recoverable_error
         else
           :unrecoverable_error
