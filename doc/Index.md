@@ -84,6 +84,29 @@ irb(main):002> exit
 Hello World
 ```
 
+### Adding an interactive console to an application
+
+For a `console` subcommand, require `irb` and call `binding.irb` in the
+method whose local variables and objects you want to inspect. Save this
+example as `app.rb`:
+
+```ruby
+require "irb"
+
+def console
+  messages = ["ready"]
+  binding.irb(show_code: false)
+  puts messages.join(", ")
+end
+
+console if ARGV.first == "console"
+```
+
+Run `ruby app.rb console`, then enter `messages << "checked"` at the IRB
+prompt. Enter `exit` to return to the application, which prints
+`ready, checked`. The `show_code: false` option hides the source excerpt at
+startup.
+
 ### Debugging
 
 You can use IRB as a debugging console with `debug.gem` with these options:
