@@ -151,8 +151,7 @@ module TestIRB
 
     def test_history_different_encodings
       IRB.conf[:SAVE_HISTORY] = 2
-      IRB.conf[:LC_MESSAGES] = IRB::Locale.new("en_US.ASCII")
-      IRB.__send__(:set_encoding, Encoding::US_ASCII.name, override: false)
+      IRB.__send__(:set_encoding, Encoding::US_ASCII.name)
       assert_history(<<~EXPECTED_HISTORY.encode(Encoding::US_ASCII), <<~INITIAL_HISTORY.encode(Encoding::UTF_8), <<~INPUT)
         ????
         exit

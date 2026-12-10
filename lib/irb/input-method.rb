@@ -194,7 +194,7 @@ module IRB
     def initialize
       self.class.initialize_readline
       if Readline.respond_to?(:encoding_system_needs)
-        IRB.__send__(:set_encoding, Readline.encoding_system_needs.name, override: false)
+        IRB.conf[:LC_MESSAGES].encoding = Readline.encoding_system_needs.name
       end
 
       super
@@ -268,7 +268,7 @@ module IRB
     include HistorySavingAbility
     # Creates a new input method object using Reline
     def initialize(completor)
-      IRB.__send__(:set_encoding, Reline.encoding_system_needs.name, override: false)
+      IRB.conf[:LC_MESSAGES].encoding = Reline.encoding_system_needs.name
 
       super()
 

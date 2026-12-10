@@ -25,6 +25,36 @@ module TestIRB
   end
 
   class RelineInputMethodTest < InputMethodTest
+    def test_embedding_irb_preserves_host_encodings
+      libdir = File.expand_path("../../lib", __dir__)
+      reline_libdir = Gem.loaded_specs["reline"].full_gem_path + "/lib"
+      code = <<~'RUBY'
+        require "irb"
+        encodings = -> {
+          [Encoding.default_external, Encoding.default_internal,
+           *[$stdin, $stdout, $stderr].map { |io| [io.external_encoding, io.internal_encoding] }]
+        }
+        original = encodings.call
+        IRB.setup(nil, argv: %w[-f --multiline --noverbose])
+        IRB::Irb.new
+        abort "IRB changed host encodings" unless encodings.call == original
+        $stdout.write("\xFF".b)
+        $stderr.write("\xFF".b)
+      RUBY
+      args = ["-I#{libdir}", "-I#{reline_libdir}", "-e", code]
+      assert_in_out_err(args, "", ["\xFF".b], ["\xFF".b], encoding: Encoding::BINARY)
+    end
+
+    def test_explicit_encoding_takes_precedence_over_terminal_encoding
+      IRB.setup(nil, argv: %w[-f -EISO-8859-1:UTF-8])
+      input = IRB::RelineInputMethod.new(IRB::RegexpCompletor.new)
+
+      assert_equal Encoding::ISO_8859_1, input.encoding
+      assert_equal Encoding::ISO_8859_1, Encoding.default_external
+      assert_equal Encoding::UTF_8, Encoding.default_internal
+      assert_equal Encoding::UTF_8, $stdout.internal_encoding
+    end
+
     def test_initialization
       Reline.completion_proc = nil
       Reline.dig_perfect_match_proc = nil

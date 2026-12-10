@@ -41,6 +41,7 @@ module IRB # :nodoc:
     end
 
     attr_reader :lang, :territory, :modifier
+    attr_writer :encoding, :override_encoding
 
     def encoding
       @override_encoding || @encoding
