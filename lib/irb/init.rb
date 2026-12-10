@@ -527,18 +527,14 @@ module IRB # :nodoc:
       %w[.irbrc irbrc _irbrc $irbrc].map { |file| "#{current_dir}/#{file}" }
     end
 
-    def set_encoding(extern, intern = nil, override: true)
+    def set_encoding(extern, intern = nil)
       verbose, $VERBOSE = $VERBOSE, nil
       Encoding.default_external = extern unless extern.nil? || extern.empty?
       Encoding.default_internal = intern unless intern.nil? || intern.empty?
       [$stdin, $stdout, $stderr].each do |io|
         io.set_encoding(extern, intern)
       end
-      if override
-        @CONF[:LC_MESSAGES].instance_variable_set(:@override_encoding, extern)
-      else
-        @CONF[:LC_MESSAGES].instance_variable_set(:@encoding, extern)
-      end
+      @CONF[:LC_MESSAGES].override_encoding = extern
     ensure
       $VERBOSE = verbose
     end
