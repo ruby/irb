@@ -353,6 +353,31 @@ module TestIRB
         assert_rows_with_correct_indents(input_with_correct_indents)
       end
 
+      def test_rescue_else_ensure
+        input_with_correct_indents = [
+          [%q(class A), 0, 2],
+          [%q(  def f), 2, 4],
+          [%q(    a), 4, 4],
+          [%q(  rescue), 2, 4],
+          [%q(    b), 4, 4],
+          [%q(  else), 2, 4],
+          [%q(    c), 4, 4],
+          [%q(  ensure), 2, 4],
+          [%q(    d), 4, 4],
+          [%q(  end), 2, 2],
+          [%q(  begin), 2, 4],
+          [%q(    a), 4, 4],
+          [%q(  rescue), 2, 4],
+          [%q(    b), 4, 4],
+          [%q(  else), 2, 4],
+          [%q(    c), 4, 4],
+          [%q(  end), 2, 2],
+          [%q(end), 0, 0],
+        ]
+
+        assert_rows_with_correct_indents(input_with_correct_indents)
+      end
+
       def test_oneliner_method_definition
         input_with_correct_indents = [
           [%q(class A), 0, 2],
