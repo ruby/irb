@@ -130,7 +130,8 @@ module IRB
 
       # If IGNORED_NEWLINE token is following non-newline non-semicolon token, it should continue.
       # Special case: treat `1..` and `1...` as not continuing.
-      ignored_newline_found && pos >= 0 && !%i[DOT_DOT DOT_DOT_DOT NEWLINE SEMICOLON].include?(tokens[pos].type)
+      # HEREDOC_END includes the newline of its line.
+      ignored_newline_found && pos >= 0 && !%i[DOT_DOT DOT_DOT_DOT NEWLINE SEMICOLON HEREDOC_END].include?(tokens[pos].type)
     end
 
     # Errors about invalid bytes in a closed literal, like `:"\xAE"`.
