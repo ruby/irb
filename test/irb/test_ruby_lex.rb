@@ -44,6 +44,7 @@ module TestIRB
       assert_should_continue(['/a/'], false)
       assert_should_continue(['a;'], false)
       assert_should_continue(['<<A', 'A'], false)
+      assert_should_continue(['<<A', 'A', '#comment'], false)
       assert_should_continue(['a...'], false)
       assert_should_continue(['a\\'], true)
       assert_should_continue(['①\\'], true)
@@ -57,6 +58,7 @@ module TestIRB
       # syntax ok
       assert_code_block_open(['a'], false) # continue: false
       assert_code_block_open(['a\\'], true) # continue: true
+      assert_code_block_open(['<<A', 'A', '#comment'], false) # continue: false
 
       # recoverable syntax error code is not terminated
       assert_code_block_open(['a+'], true)
