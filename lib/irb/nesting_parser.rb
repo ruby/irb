@@ -19,6 +19,9 @@ module IRB
 
         # Array of open heredoc NestingElem per line
         @heredocs = []
+
+        # `else` clauses of `begin`, `def`, etc. They are closed by the `end` of the node they belong to.
+        @begin_else_clauses = {}.compare_by_identity
       end
 
       def nestings
@@ -151,7 +154,7 @@ module IRB
         super
         if node.else_keyword == 'else'
           open_location(node.location, :on_kw, 'else')
-          close_end_keyword_loc(node)
+          close_end_keyword_loc(node) unless @begin_else_clauses.key?(node)
         end
       end
 
@@ -172,7 +175,10 @@ module IRB
       end
 
       def visit_begin_node(node)
+        @begin_else_clauses[node.else_clause] = true if node.else_clause
         super
+        # `else` closes `rescue` like it closes `if`
+        close_location_start(node.else_clause.location) if node.else_clause
         if node.begin_keyword
           open_location(node.location, :on_kw, 'begin')
           close_end_keyword_loc(node)

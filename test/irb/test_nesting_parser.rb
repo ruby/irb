@@ -52,6 +52,9 @@ module TestIRB
           1 rescue 2
           begin; rescue; ensure; end
           tap do; rescue; ensure; end
+          begin; rescue; else; end
+          begin; rescue; else; ensure; end
+          tap do; rescue; else; ensure; end
           class B; end
           module C; end
           def f; end
