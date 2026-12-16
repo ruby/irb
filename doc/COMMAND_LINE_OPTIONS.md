@@ -12,7 +12,7 @@ These are the IRB command-line options, with links to explanatory text:
 - `-r _load-module_`: Require {load-module}[rdoc-ref:IRB@Load+Modules]
   (same as `ruby -r`).
 - `-U`: Set external and internal {encodings}[rdoc-ref:IRB@Encodings] to UTF-8.
-- `-w`: Suppress {warnings}[rdoc-ref:IRB@Warnings] (same as `ruby -w`).
+- `-w`: Enable {warnings}[rdoc-ref:IRB@Warnings] (same as `ruby -w`).
 - `-W[_level_]`: Set {warning level}[rdoc-ref:IRB@Warnings];
   0=silence, 1=medium, 2=verbose (same as `ruby -W`).
 - `--autocomplete`: Use {auto-completion}[rdoc-ref:IRB@Automatic+Completion].
@@ -40,7 +40,7 @@ These are the IRB command-line options, with links to explanatory text:
   return values.
 - `--noecho-on-assignment`: Don't print ({echo}[rdoc-ref:IRB@Return-Value+Printing+-28Echoing-29])
   result on assignment.
-- `--noinspect`: Don't se method `inspect` for printing ({echoing}[rdoc-ref:IRB@Return-Value+Printing+-28Echoing-29])
+- `--noinspect`: Don't use method `inspect` for printing ({echoing}[rdoc-ref:IRB@Return-Value+Printing+-28Echoing-29])
   return values.
 - `--nomultiline`: Don't use the multiline editor as the {input method}[rdoc-ref:IRB@Input+Method].
 - `--noprompt`: Don't print {prompts}[rdoc-ref:IRB@Prompt+and+Return+Formats].
@@ -62,7 +62,7 @@ These are the IRB command-line options, with links to explanatory text:
 - `--tracer`: Use {Tracer}[rdoc-ref:IRB@Tracer] to print a stack trace for each input command.
 - `--truncate-echo-on-assignment`: Print ({echo}[rdoc-ref:IRB@Return-Value+Printing+-28Echoing-29])
   truncated result on assignment.
-- `--verbose`Print {verbose}[rdoc-ref:IRB@Verbosity] details.
+- `--verbose`: Print {verbose}[rdoc-ref:IRB@Verbosity] details.
 - `-v`, `--version`: Print the {IRB version}[rdoc-ref:IRB@Version].
 - `-h`, `--help`: Print the {IRB help text}[rdoc-ref:IRB@Help].
 - `--`: Separate options from {arguments}[rdoc-ref:IRB@Command-Line+Arguments]
