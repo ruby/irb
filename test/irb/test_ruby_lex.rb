@@ -53,6 +53,16 @@ module TestIRB
       assert_should_continue(['a+ #comment', '', '=begin', 'embdoc', '=end', ''], true)
     end
 
+    def test_anonymous_rest_patterns
+      assert_code_block_open(['x in *'], false)
+      assert_code_block_open(['x in **'], false)
+      assert_code_block_open(['x => *'], false)
+      assert_code_block_open(['x => **'], false)
+      assert_code_block_open(['x in *\\'], true)
+      assert_should_continue(['a = *'], true)
+      assert_should_continue(['a *'], true)
+    end
+
     def test_code_block_open_with_should_continue
       # syntax ok
       assert_code_block_open(['a'], false) # continue: false

@@ -51,7 +51,7 @@ module IRB
       opens = NestingParser.open_nestings(parse_lex_result)
       lines = code.lines
       tokens = parse_lex_result.value[1].map(&:first).sort_by {|t| t.location.start_offset }
-      continue = should_continue?(tokens, lines.last, lines.size)
+      continue = should_continue?(tokens, lines.last, lines.size, syntax_valid: parse_lex_result.success?)
       [continue, opens, code_terminated?(code, continue, opens, local_variables: local_variables)]
     end
 
@@ -95,7 +95,7 @@ module IRB
       end
     end
 
-    def should_continue?(tokens, line, line_num)
+    def should_continue?(tokens, line, line_num, syntax_valid: false)
       # Check if the line ends with \\. Then IRB should continue reading next line.
       # Space and backslash are not included in Prism token, so find trailing text after last non-newline token position.
       trailing = line
@@ -123,6 +123,9 @@ module IRB
         when :IGNORED_NEWLINE
           pos -= 1
           ignored_newline_found = true
+        when :USTAR, :USTAR_STAR
+          # An anonymous rest can end a pattern (x in *), unlike an incomplete splat (a = *).
+          return ignored_newline_found && !syntax_valid
         else
           break
         end
