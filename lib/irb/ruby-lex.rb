@@ -175,6 +175,8 @@ module IRB
 
       unknown = false
       prism_parse_result.errors.each do |error|
+        return :unrecoverable_error if UNRECOVERABLE_SYNTAX_ERRORS.include?(error.type)
+
         case error.message
         when /unexpected character literal|incomplete expression at|unexpected .%.|too short escape sequence/i
           # Ignore these errors. Likely to appear only at the end of code.
