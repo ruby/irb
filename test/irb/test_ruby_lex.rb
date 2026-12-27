@@ -69,6 +69,14 @@ module TestIRB
       assert_code_block_open(['end'], false)
     end
 
+    def test_unrecoverable_error_with_expect_eol_after_statement
+      lex = RubyLex.new
+      ["1A", "12XYZ", "puts 1A", "1A +"].each do |code|
+        assert_equal(:unrecoverable_error, lex.check_code_syntax(code, local_variables: []), code)
+        assert_code_block_open([code], false)
+      end
+    end
+
     def test_unterminated_heredoc_string_literal
       ['<<A;<<B', "<<A;<<B\n", "%W[\#{<<A;<<B", "%W[\#{<<A;<<B\n"].each do |code|
         string_literal = IRB::NestingParser.open_nestings(Prism.parse_lex(code)).last
