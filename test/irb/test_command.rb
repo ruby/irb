@@ -960,6 +960,18 @@ module TestIRB
       assert_match("command: ': code'", out)
     end
 
+    def test_edit_loads_file_when_enabled
+      assert_edit_load(true, 0, 42)
+    end
+
+    def test_edit_only_opens_file_by_default
+      assert_edit_load(nil, 0, nil)
+    end
+
+    def test_edit_does_not_load_file_when_editor_fails
+      assert_edit_load(true, 1, nil)
+    end
+
     def test_edit_with_editor_env_var
       ENV.delete("VISUAL")
 
@@ -971,6 +983,29 @@ module TestIRB
       assert_empty err
       assert_match("path: #{__FILE__}", out)
       assert_match("command: ': code2'", out)
+    end
+
+    private
+
+    def assert_edit_load(enabled, editor_status, expected)
+      Dir.mktmpdir do |dir|
+        target = File.join(dir, "edited file.rb")
+        editor = File.join(dir, "editor.rb")
+        File.write(target, "$irb_edit_loaded = 0")
+        File.write(editor, <<~RUBY)
+          File.write(ARGV.fetch(0), "$irb_edit_loaded = 42")
+          exit #{editor_status}
+        RUBY
+        ENV["VISUAL"] = Shellwords.join([RbConfig.ruby, editor])
+        conf = enabled.nil? ? {} : { EDIT_LOAD: enabled }
+
+        _, err = execute_lines("edit #{target}", conf: conf)
+
+        assert_empty err
+        assert_equal expected, $irb_edit_loaded
+      end
+    ensure
+      $irb_edit_loaded = nil
     end
   end
 
