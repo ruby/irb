@@ -223,8 +223,11 @@ module IRB
       # It doesn't make sense to propose commands with other preposing
       commands = [] unless preposing.empty?
 
+      if split_target = split_bracket_completion_target(preposing, target, bind)
+        prefix, target = split_target
+      end
       completion_data = retrieve_completion_data(target, bind: bind, doc_namespace: false).compact.filter_map do |i|
-        i.encode(Encoding.default_external)
+        (prefix ? prefix + i : i).encode(Encoding.default_external)
       rescue Encoding::UndefinedConversionError
         # If the string cannot be converted, we just ignore it
         nil
@@ -233,7 +236,28 @@ module IRB
     end
 
     def doc_namespace(preposing, matched, _postposing, bind:)
-      command_document_target(preposing, matched) || retrieve_completion_data(matched, bind: bind, doc_namespace: true)
+      if command = command_document_target(preposing, matched)
+        return command
+      end
+
+      if split_target = split_bracket_completion_target(preposing, matched, bind)
+        matched = split_target.last
+      end
+      retrieve_completion_data(matched, bind: bind, doc_namespace: true)
+    end
+
+    # Keep '[' out of the editor's global word-break characters: array method
+    # completion and quoted require paths still need their original target.
+    private def split_bracket_completion_target(preposing, target, bind)
+      match = /\[([[:alpha:]_][[:alnum:]_]*[!?]?)\z/.match(target)
+      return unless match
+
+      prefix = match.pre_match + "["
+      offset = preposing.bytesize + prefix.bytesize - 1
+      tokens = Prism.lex(preposing + target, scopes: [bind.local_variables]).value
+      if tokens.any? { |token, _| token.location.start_offset == offset && %i[BRACKET_LEFT BRACKET_LEFT_ARRAY].include?(token.type) }
+        [prefix, match[1]]
+      end
     end
 
     def retrieve_completion_data(input, bind:, doc_namespace:)
