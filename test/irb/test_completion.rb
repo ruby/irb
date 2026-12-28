@@ -296,6 +296,25 @@ module TestIRB
       assert_empty(completion_candidates("::A[", binding))
     end
 
+    def test_complete_names_after_opening_bracket
+      local_example = 1
+      assert_include(completion_candidates("[RUBY_VER", TOPLEVEL_BINDING), "[RUBY_VERSION")
+      assert_include(completion_candidates("items[RUBY_VER", TOPLEVEL_BINDING), "items[RUBY_VERSION")
+      assert_include(completion_candidates("items[[local_ex", binding), "items[[local_example")
+      assert_include(completion_candidates("配列[RUBY_VER", TOPLEVEL_BINDING), "配列[RUBY_VERSION")
+      assert_equal("RUBY_VERSION", doc_namespace("[RUBY_VERSION", TOPLEVEL_BINDING))
+      assert_equal("Integer", doc_namespace("items[local_example", binding))
+    end
+
+    def test_do_not_complete_names_after_brackets_in_non_code
+      completor = IRB::RegexpCompletor.new
+      assert_empty(completion_candidates('"literal[RUBY_VER', TOPLEVEL_BINDING))
+      assert_empty(completion_candidates('/[RUBY_VER', TOPLEVEL_BINDING))
+      assert_empty(completor.completion_candidates('# ', '[RUBY_VER', '', bind: TOPLEVEL_BINDING))
+      assert_empty(completor.completion_candidates('"some ', '[RUBY_VER', '', bind: TOPLEVEL_BINDING))
+      assert_nil(doc_namespace('"literal[RUBY_VERSION', TOPLEVEL_BINDING))
+    end
+
     def test_complete_reserved_words
       candidates = completion_candidates("de", binding)
       %w[def defined?].each do |word|
