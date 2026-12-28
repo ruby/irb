@@ -96,6 +96,8 @@ You can see the hash by typing `IRB.conf`. Below are the primary entries:
       - <i>RUBY_VER_NUM</i> is the Ruby version number.
       - <i>IRB_VER_NUM</i> is the IRB version number.
 
+- `:EDIT_LOAD`: Whether `edit` loads the edited file as Ruby code after
+  the editor exits successfully; initial value: `false`.
 - `:IRB_NAME`: {IRB name}[rdoc-ref:IRB@IRB+Name];
   initial value: `'irb'`.
 - `:IRB_RC`: {Configuration monitor}[rdoc-ref:IRB@Configuration+Monitor];

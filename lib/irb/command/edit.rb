@@ -21,6 +21,8 @@ module IRB
         - If FILE is provided, IRB will open the file.
         - If a constant or method signature is provided, IRB will attempt to locate the source file and open it.
 
+        Set IRB.conf[:EDIT_LOAD] = true to load the file after the editor exits successfully.
+
         Examples:
 
           edit
@@ -51,7 +53,10 @@ module IRB
         if editor = (ENV['VISUAL'] || ENV['EDITOR'])
           puts "command: '#{editor}'"
           puts "   path: #{path}"
-          system(*Shellwords.split(editor), path)
+          editor_succeeded = system(*Shellwords.split(editor), path)
+          return editor_succeeded unless editor_succeeded && IRB.conf[:EDIT_LOAD]
+
+          load File.expand_path(path)
         else
           puts "Can not find editor setting: ENV['VISUAL'] or ENV['EDITOR']"
         end

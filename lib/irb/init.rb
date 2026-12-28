@@ -76,6 +76,7 @@ module IRB # :nodoc:
     @CONF[:RC] = true
     @CONF[:LOAD_MODULES] = []
     @CONF[:IRB_RC] = nil
+    @CONF[:EDIT_LOAD] = false
 
     @CONF[:USE_SINGLELINE] = false unless defined?(ReadlineInputMethod)
     @CONF[:USE_COLORIZE] = (nc = ENV['NO_COLOR']).nil? || nc.empty?
