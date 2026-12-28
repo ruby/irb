@@ -961,15 +961,15 @@ module TestIRB
     end
 
     def test_edit_loads_file_when_enabled
-      assert_edit_load(true, 0, 42)
+      assert_edit_load(true, 0, true)
     end
 
     def test_edit_only_opens_file_by_default
-      assert_edit_load(nil, 0, nil)
+      assert_edit_load(nil, 0, false)
     end
 
     def test_edit_does_not_load_file_when_editor_fails
-      assert_edit_load(true, 1, nil)
+      assert_edit_load(true, 1, false)
     end
 
     def test_edit_with_editor_env_var
@@ -991,9 +991,9 @@ module TestIRB
       Dir.mktmpdir do |dir|
         target = File.join(dir, "edited file.rb")
         editor = File.join(dir, "editor.rb")
-        File.write(target, "$irb_edit_loaded = 0")
+        File.write(target, "raise 'loaded before editing'")
         File.write(editor, <<~RUBY)
-          File.write(ARGV.fetch(0), "$irb_edit_loaded = 42")
+          File.write(ARGV.fetch(0), 'File.write(__FILE__ + ".loaded", "edited")')
           exit #{editor_status}
         RUBY
         ENV["VISUAL"] = Shellwords.join([RbConfig.ruby, editor])
@@ -1002,10 +1002,8 @@ module TestIRB
         _, err = execute_lines("edit #{target}", conf: conf)
 
         assert_empty err
-        assert_equal expected, $irb_edit_loaded
+        assert_equal expected, File.exist?("#{target}.loaded")
       end
-    ensure
-      $irb_edit_loaded = nil
     end
   end
 
