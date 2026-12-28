@@ -1006,7 +1006,9 @@ module TestIRB
         %w[BUNDLER_SETUP BUNDLER_VERSION BUNDLE_BIN_PATH BUNDLE_GEMFILE RUBYOPT].each do |env|
           @envs[env] = nil
         end
-        @envs['RUBYLIB'] = Gem.loaded_specs.fetch('reline').full_require_paths.join(File::PATH_SEPARATOR)
+        # Keep the bundled Prism available even when it comes from a git checkout.
+        paths = %w[reline prism].flat_map { |name| Gem.loaded_specs.fetch(name).full_require_paths }
+        @envs['RUBYLIB'] = paths.join(File::PATH_SEPARATOR)
       end
 
       write_rc <<~'RUBY'
