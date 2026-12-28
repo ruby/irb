@@ -384,6 +384,10 @@ module IRB
         return nil unless contents
 
         contents = contents.take(preferred_dialog_height)
+        # Keep RDoc's wrapping without the backspaces that ToBs would put in the dialog.
+        unless Color.colorable?
+          contents = contents.map { |line| line.gsub(/\e\[[0-9;]*m/, "") }
+        end
         y = cursor_pos_to_render.y
         Reline::DialogRenderInfo.new(pos: Reline::CursorPos.new(x, y), contents: contents, width: width, bg_color: '49')
       }
