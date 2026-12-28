@@ -250,6 +250,23 @@ module TestIRB
       $DEBUG = original_debug
     end
 
+    def test_doc_dialog_respects_disabled_color
+      IRB.conf[:USE_COLORIZE] = false
+      input_method = build_input_method(documented_driver)
+      input_method.define_singleton_method(:retrieve_document_target) { |name| IRB::MethodDocument.new(name) }
+
+      dialog = Struct.new(:name, :trap_key).new(:show_doc)
+      autocomplete = Struct.new(:width).new(10)
+      context = [Reline::CursorPos.new(0, 0), ["1.foo"], 0, autocomplete]
+      dialog_scope_class = Struct.new(:dialog, :context, :key, :screen_width, :preferred_dialog_height, :just_cursor_moving)
+      scope = dialog_scope_class.new(dialog, context, Reline::Key.new, 80, 10, false)
+      render = scope.instance_exec(&input_method.show_doc_dialog_proc)
+
+      assert_include render.contents, "1.foo"
+      assert_include render.contents, "some documentation"
+      assert_not_match(/\e\[/, render.contents.join)
+    end
+
     def test_includes_full_document_hint_when_document_is_available
       input_method = build_input_method(documented_driver)
 
@@ -284,7 +301,8 @@ module TestIRB
     def documented_driver
       driver = Object.new
       driver.define_singleton_method(:expand_name) { |name| name }
-      driver.define_singleton_method(:add_method) do |document, _name|
+      driver.define_singleton_method(:add_method) do |document, name|
+        document << RDoc::Markup::Heading.new(1, name)
         document << RDoc::Markup::Paragraph.new("some documentation")
       end
       driver
