@@ -29,6 +29,7 @@ module IRB # :nodoc:
         return main
       end
 
+      home_workspace
       workspace = WorkSpace.new(_main[0])
       replace_workspace(workspace)
       workspace.load_helper_methods_to_main
