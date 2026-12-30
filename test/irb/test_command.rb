@@ -646,6 +646,21 @@ module TestIRB
       assert_include(out, "=> #{self.class}::Foo")
     end
 
+    def test_chws_returns_to_home_workspace_after_switching
+      out, err = execute_lines(
+        "local_value = 42\n",
+        "chws #{self.class}::Foo.new\n",
+        "chws #{self.class}::Foo.new\n",
+        "chws\n",
+        "self.class\n",
+        "local_value\n"
+      )
+      assert_empty err
+      assert_include(out, "Current workspace: #{self}")
+      assert_include(out, "=> #{self.class}")
+      assert_match(/^=> 42$/, out)
+    end
+
     def test_chws_does_nothing_when_receiving_no_argument
       out, err = execute_lines(
         "chws\n",
