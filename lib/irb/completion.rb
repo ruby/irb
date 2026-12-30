@@ -105,8 +105,12 @@ module IRB
       end
     end
 
-    def retrieve_files_to_require_relative_from_current_dir
-      @files_from_current_dir ||= Dir.glob("**/*.{rb,#{RbConfig::CONFIG['DLEXT']}}", base: '.').map { |path|
+    def retrieve_files_to_require_relative_from(dir)
+      if @require_relative_dir != dir
+        @require_relative_dir = dir
+        @relative_files = nil
+      end
+      @relative_files ||= Dir.glob("**/*.{rb,#{RbConfig::CONFIG['DLEXT']}}", base: dir).map { |path|
         path.sub(/\.(rb|#{RbConfig::CONFIG['DLEXT']})\z/, '')
       }
     end
@@ -186,6 +190,10 @@ module IRB
       end
     }
 
+    def initialize(context = nil)
+      @context = context
+    end
+
     def inspect
       'RegexpCompletor'
     end
@@ -204,7 +212,8 @@ module IRB
           quote + path if path.start_with?(actual_target)
         }
       when /(^|[^\w])require_relative\(? *\z/
-        retrieve_files_to_require_relative_from_current_dir.filter_map { |path|
+        dir = File.absolute_path(File.dirname(@context&.irb_path || '.'))
+        retrieve_files_to_require_relative_from(dir).filter_map { |path|
           quote + path if path.start_with?(actual_target)
         }
       end

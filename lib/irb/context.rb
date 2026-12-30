@@ -720,7 +720,7 @@ module IRB
 
       case completor_type
       when :regexp
-        return RegexpCompletor.new
+        return RegexpCompletor.new(self)
       when :type
         completor = build_type_completor(verbose: verbose)
         return completor if completor
@@ -728,7 +728,7 @@ module IRB
         warn "Invalid value for IRB.conf[:COMPLETOR]: #{completor_type}"
       end
       # Fallback to RegexpCompletor
-      RegexpCompletor.new
+      RegexpCompletor.new(self)
     end
 
     def build_type_completor(verbose:)

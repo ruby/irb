@@ -745,6 +745,30 @@ module TestIRB
       IRB.conf[:COMPLETOR] = original_completor
     end
 
+    def test_regexp_require_relative_completion_follows_irb_path
+      original_completor = IRB.conf[:COMPLETOR]
+      IRB.conf[:COMPLETOR] = :regexp
+      completor = @context.send(:build_completor)
+      candidates = -> { completor.completion_candidates("require_relative ", "'feature", "", bind: binding) }
+
+      Dir.mktmpdir do |dir|
+        Dir.chdir(dir) do
+          Dir.mkdir("nested")
+          File.write("feature_here.rb", "")
+          File.write("nested/feature_there.rb", "")
+
+          assert_equal ["'feature_here"], candidates.call
+          @context.irb_path = File.expand_path("nested/feature_there.rb")
+          assert_equal ["'feature_there"], candidates.call
+          @context.irb_path = "(irb)"
+          assert_equal ["'feature_here"], candidates.call
+          Dir.chdir("nested") { assert_equal ["'feature_there"], candidates.call }
+        end
+      end
+    ensure
+      IRB.conf[:COMPLETOR] = original_completor
+    end
+
     def test_ap_name
       assert_equal 'irb', @context.ap_name
       IRB.conf[:AP_NAME] = 'foo'
