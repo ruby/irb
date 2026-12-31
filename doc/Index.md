@@ -279,7 +279,7 @@ The setting may not be changed during the session.
 
 ### Type Based Completion
 
-IRB's default completion `IRB::RegexpCompletor` uses Regexp. IRB offers an experimental completion `IRB::TypeCompletor` that uses type analysis.
+On Ruby 3.4 and later, IRB tries `IRB::TypeCompletor` by default. It uses type analysis to suggest completions. On earlier versions, or if type-based completion is unavailable, IRB uses `IRB::RegexpCompletor`.
 
 #### How to Enable IRB::TypeCompletor
 
@@ -307,7 +307,7 @@ Now you can use type-based completion by:
 - Or writing this line to IRB's rc-file (e.g., `~/.irbrc`)
 
     ```ruby
-    IRB.conf[:COMPLETOR] = :type # default is :regexp
+    IRB.conf[:COMPLETOR] = :type
     ```
 
 - Or setting the environment variable `IRB_COMPLETOR`
