@@ -27,7 +27,7 @@ Method `conf.rc?` returns `true` if a configuration file was read, `false` other
 
 ## Environment Variables
 
-- `NO_COLOR`: Disables IRB's colorization.
+- A nonempty `NO_COLOR` disables IRB's colorization.
 - `IRB_USE_AUTOCOMPLETE`: Setting to `false` disables autocompletion.
 - `IRB_COMPLETOR`: Configures auto-completion behavior (`regexp` or `type`).
 - `IRB_COPY_COMMAND`: Overrides the default program used to interface with the system clipboard.
@@ -64,6 +64,10 @@ You can see the hash by typing `IRB.conf`. Below are the primary entries:
           "@": :whereami,
         }
 
+- `:COMPLETOR` selects the completion engine. Its initial value is `nil` unless
+  `IRB_COMPLETOR` is set. With `nil`, IRB tries `:type` on Ruby 3.4 and later
+  and uses `:regexp` on earlier versions. If type-based completion is unavailable,
+  IRB falls back to `:regexp`.
 - `:CONTEXT_MODE`: Sets the {context mode}[rdoc-ref:IRB@Context+Mode],
   the type of binding to be used when evaluating statements;
   initial value: `4`.
@@ -140,15 +144,17 @@ You can see the hash by typing `IRB.conf`. Below are the primary entries:
 - `:SAVE_HISTORY`: Number of commands to save in
   {input command history}[rdoc-ref:IRB@Input+Command+History];
   initial value: `1000`.
+- `:SHOW_BANNER` controls the startup banner when you run `irb` in a terminal.
+  It defaults to `true`. Use `--nobanner` to turn it off.
 - `:SINGLE_IRB`: Whether command-line option `--single-irb` was given;
   initial value: `true` if the option was given, `false` otherwise.
   See {Single-IRB Mode}[rdoc-ref:IRB@Single-IRB+Mode].
 - `:USE_AUTOCOMPLETE`: Whether to use
-  {automatic completion}[rdoc-ref:IRB@Automatic+Completion];
-  initial value: `true`.
+  {automatic completion}[rdoc-ref:IRB@Automatic+Completion].
+  It defaults to `true` unless `IRB_USE_AUTOCOMPLETE` is set to `false`.
 - `:USE_COLORIZE`: Whether to use
-  {color highlighting}[rdoc-ref:IRB@Color+Highlighting];
-  initial value: `true`.
+  {color highlighting}[rdoc-ref:IRB@Color+Highlighting].
+  It defaults to `true` unless `NO_COLOR` has a nonempty value.
 - `:USE_LOADER`: Whether to use the
   {IRB loader}[rdoc-ref:IRB@IRB+Loader] for `require` and `load`;
   initial value: `false`.
